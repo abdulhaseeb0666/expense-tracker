@@ -50,7 +50,7 @@ export const registerWithEmail = async ( req, res ) => {
 
         const hashedPassword =
             await bcrypt.hash(
-                pendingUser.password,
+                password,
                 10
             );
 
