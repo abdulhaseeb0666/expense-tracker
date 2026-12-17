@@ -48,10 +48,16 @@ export const registerWithEmail = async ( req, res ) => {
             email
         });
 
+        const hashedPassword =
+            await bcrypt.hash(
+                pendingUser.password,
+                10
+            );
+
         await PendingUser.create({
             name,
             email,
-            password,
+            password: hashedPassword,
             otp,
             otpExpires:
                 Date.now() +
