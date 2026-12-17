@@ -18,7 +18,13 @@ import session from "express-session";
 const app = express();
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use(cors());
+app.use(cors({
+    origin: [
+        "https://expense-tracker-by-ah.vercel.app"
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
 app.use(express.json());
 app.use(express.static(path.join(path.resolve() , "public")));
 app.use(express.urlencoded({extended : true}));
