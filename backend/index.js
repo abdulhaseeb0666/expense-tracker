@@ -1,10 +1,10 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import dns from 'node:dns';
+// import dns from 'node:dns';
 
-// Configure Node.js to use Google Public DNS globally
-dns.setServers(['8.8.8.8', '8.8.4.4']);
+// // Configure Node.js to use Google Public DNS globally
+// dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 import express from "express";
 import cors from "cors";
@@ -16,9 +16,6 @@ import passport from "./config/passport.js";
 import session from "express-session";
 
 const app = express();
-
-connectDB();
-
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(cors());
@@ -62,6 +59,18 @@ app.use(errorMiddleware);
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
