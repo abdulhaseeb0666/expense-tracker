@@ -51,26 +51,64 @@ const Sidebar = (mobile) => {
             </div>
 
             {mobile && (
-    <div className="px-5 mt-8 md:hidden">
+                <div className="px-5 mt-8 md:hidden">
 
-        <button
-            onClick={logout}
-            className="
-                w-full
-                bg-red-500
-                text-white
-                py-3
-                rounded-lg
-                font-semibold
-                hover:bg-red-600
-                transition
-            "
-        >
-            Log Out
-        </button>
+                    <button
+                        onClick={logout}
+                        className="
+                            w-full
+                            bg-red-500
+                            text-white
+                            py-3
+                            rounded-lg
+                            font-semibold
+                            hover:bg-red-600
+                            transition
+                        "
+                    >
+                        Log Out
+                    </button>
 
-    </div>
-)}
+                </div>
+            )}
+
+<Link to="/dashboard" className={linkClass("/dashboard")}>
+                    Dashboard
+                </Link>
+                
+                <Link to="/wallets" className={linkClass("/wallets")}>
+                    Wallets
+                </Link>
+
+                <Link to="/transactions" className={linkClass("/transactions")}>
+                    Transactions
+                </Link>
+
+                <Link to="/budgets" className={linkClass("/budgets")}>
+                    Budgets
+                </Link>
+
+                <Link to="/profile" className={linkClass("/profile")}>
+                    Profile
+                </Link>
+            <div>
+
+                <button
+                    onClick={logout}
+                    className="
+                        w-full
+                        bg-red-500
+                        text-white
+                        py-3
+                        rounded-lg
+                        font-semibold
+                        hover:bg-red-600
+                        transition
+                    "
+                >
+                    Log Out
+                </button>
+            </div>
 
         </div>
     );
