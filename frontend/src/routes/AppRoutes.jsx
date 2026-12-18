@@ -9,7 +9,8 @@ import LoginOTP from "../pages/otp/LoginOTP.jsx";
 import VerifyGoogleRegistration from "../pages/otp/VerifyGoogleRegistration.jsx";
 import SetGooglePassword from "../pages/authorize/SetGooglePassword.jsx";
 
-const Dashboard = React.lazy(() => import('./../pages/dashboard/Dashboard.jsx')); 
+const Dashboard = React.lazy(() => import("./../pages/dashboard/Dashboard.jsx"));
+const SecurityDashboard = React.lazy(() => import("../pages/admin/SecurityDashboard.jsx"));
 
 import ContactUs from "../pages/contact/ContactUs.jsx";
 import PrivacyPolicy from "../pages/policy/PrivacyPolicy.jsx";
@@ -37,9 +38,7 @@ import Home from "../pages/home/Home.jsx";
 const AppRoutes = () => {
     return (
         <BrowserRouter>
-
             <Routes>
-
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
@@ -49,88 +48,53 @@ const AppRoutes = () => {
                 <Route path="/features" element={<Features />} />
 
                 <Route path="/dashboard" element={
-                    <ProtectedRoute>
-                        <Dashboard />
-                    </ProtectedRoute>
+                    <ProtectedRoute><Dashboard /></ProtectedRoute>
                 } />
-                
+
+                <Route path="/admin/security" element={
+                    <ProtectedRoute><SecurityDashboard /></ProtectedRoute>
+                } />
+
                 <Route path="/wallets" element={
-                    <ProtectedRoute>
-                        <Wallet />
-                    </ProtectedRoute>
+                    <ProtectedRoute><Wallet /></ProtectedRoute>
                 } />
                 <Route path="/wallets/add" element={
-                    <ProtectedRoute>
-                        <AddWallet />
-                    </ProtectedRoute>
+                    <ProtectedRoute><AddWallet /></ProtectedRoute>
                 } />
                 <Route path="/wallets/edit/:id" element={
-                    <ProtectedRoute>
-                        <EditWallet />
-                    </ProtectedRoute>
+                    <ProtectedRoute><EditWallet /></ProtectedRoute>
                 } />
 
                 <Route path="/transactions" element={
-                    <ProtectedRoute>
-                        <Transactions />
-                    </ProtectedRoute>
+                    <ProtectedRoute><Transactions /></ProtectedRoute>
                 } />
                 <Route path="/transactions/add" element={
-                    <ProtectedRoute>
-                        <AddTransaction />
-                    </ProtectedRoute>
+                    <ProtectedRoute><AddTransaction /></ProtectedRoute>
                 } />
                 <Route path="/transactions/edit/:id" element={
-                    <ProtectedRoute>
-                        <EditTransaction />
-                    </ProtectedRoute>
+                    <ProtectedRoute><EditTransaction /></ProtectedRoute>
                 } />
 
                 <Route path="/budgets" element={
-                    <ProtectedRoute>
-                        <Budgets />
-                    </ProtectedRoute>
+                    <ProtectedRoute><Budgets /></ProtectedRoute>
                 } />
                 <Route path="/budgets/add" element={
-                    <ProtectedRoute>
-                        <AddBudget />
-                    </ProtectedRoute>
+                    <ProtectedRoute><AddBudget /></ProtectedRoute>
                 } />
                 <Route path="/budgets/edit/:id" element={
-                    <ProtectedRoute>
-                        <EditBudget />
-                    </ProtectedRoute>
+                    <ProtectedRoute><EditBudget /></ProtectedRoute>
                 } />
 
                 <Route path="/profile" element={
-                    <ProtectedRoute>
-                        <Profile />
-                    </ProtectedRoute>
+                    <ProtectedRoute><Profile /></ProtectedRoute>
                 } />
-                <Route path="/oauth-success"
-                    element={<OAuthSuccess />} 
-                />
-                <Route
-                    path="/verify-otp"
-                    element={<VerifyOTP />}
-                />
-                <Route
-                    path="/verify-login-otp"
-                    element={<LoginOTP />}
-                />
-                <Route
-                    path="/verify-google-registration"
-                    element={<VerifyGoogleRegistration />}
-                />
-                <Route
-                    path="/set-google-password"
-                    element={<SetGooglePassword />}
-                />
-                <Route path="*" element={
-                        <NotFound />
-                } />
+                <Route path="/oauth-success" element={<OAuthSuccess />} />
+                <Route path="/verify-otp" element={<VerifyOTP />} />
+                <Route path="/verify-login-otp" element={<LoginOTP />} />
+                <Route path="/verify-google-registration" element={<VerifyGoogleRegistration />} />
+                <Route path="/set-google-password" element={<SetGooglePassword />} />
+                <Route path="*" element={<NotFound />} />
             </Routes>
-
         </BrowserRouter>
     );
 };
