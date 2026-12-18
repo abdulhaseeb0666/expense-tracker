@@ -66,17 +66,54 @@ export const authLimiter = rateLimit({
     }
 });
 
-// Count failed login requests only. Successful credential checks (HTTP 2xx)
-// do not consume an attempt. The limit is per client IP address.
-export const loginLimiter = rateLimit({
-    windowMs: 60 * 60 * 1000,
-    limit: 5,
-    standardHeaders: true,
-    legacyHeaders: false,
-    handler: (req, res) => {
-        res.status(429).json({
+// Count every request to the login endpoint, before validation or credential checks.
+// The first five requests are allowed; every later request from the same IP is
+// rejected until the one-hour window expires.
+const LOGIN_WINDOW_MS = 60 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 5;
+const loginAttempts = new Map();
+
+export const loginLimiter = (req, res, next) => {
+    const key = req.ip || req.socket.remoteAddress || "unknown";
+    const now = Date.now();
+    let record = loginAttempts.get(key);
+
+    if (!record || now >= record.resetAt) {
+        record = {
+            count: 0,
+            resetAt: now + LOGIN_WINDOW_MS
+        };
+    }
+
+    if (record.count >= MAX_LOGIN_ATTEMPTS) {
+        const retryAfterSeconds = Math.max(
+            1,
+            Math.ceil((record.resetAt - now) / 1000)
+        );
+
+        res.set("Retry-After", String(retryAfterSeconds));
+        res.set("RateLimit-Limit", String(MAX_LOGIN_ATTEMPTS));
+        res.set("RateLimit-Remaining", "0");
+
+        return res.status(429).json({
             success: false,
             message: "Maximum login attempts reached. Please try again after 1 hour."
         });
     }
-});
+
+    record.count += 1;
+    loginAttempts.set(key, record);
+
+    res.set("RateLimit-Limit", String(MAX_LOGIN_ATTEMPTS));
+    res.set("RateLimit-Remaining", String(MAX_LOGIN_ATTEMPTS - record.count));
+    next();
+};
+
+// Remove expired entries periodically so the in-memory store does not grow indefinitely.
+const loginAttemptsCleanup = setInterval(() => {
+    const now = Date.now();
+    for (const [key, record] of loginAttempts) {
+        if (now >= record.resetAt) loginAttempts.delete(key);
+    }
+}, 10 * 60 * 1000);
+loginAttemptsCleanup.unref();
