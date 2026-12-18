@@ -118,6 +118,14 @@ const AppRoutes = () => {
                     path="/verify-login-otp"
                     element={<LoginOTP />}
                 />
+                <Route
+                    path="/verify-google-registration"
+                    element={<VerifyGoogleRegistration />}
+                />
+                <Route
+                    path="/set-google-password"
+                    element={<SetGooglePassword />}
+                />
                 <Route path="*" element={
                         <NotFound />
                 } />
