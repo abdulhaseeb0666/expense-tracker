@@ -1,6 +1,7 @@
 import Router from "express";
 import passport from "../config/passport.js";
 import { authMiddleware, authLimiter, loginLimiter } from "../middleware/authMiddleware.js";
+import { authAuditMiddleware } from "../middleware/authAuditMiddleware.js";
 import { validate } from "../middleware/validateMiddleware.js";
 import { registerValidation, loginValidation } from "../validation/authValidation.js";
 import {
@@ -19,6 +20,10 @@ import { createLoginChallenge } from "../services/loginOTPService.js";
 import { startGoogleRegistration } from "../services/googleRegistrationService.js";
 
 const router = Router();
+
+// Record every request handled by the authentication router, including failures,
+// rate-limit responses, OAuth callbacks, OTP verification, and logout.
+router.use(authAuditMiddleware);
 
 router.get(
     "/google",
