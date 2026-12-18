@@ -5,6 +5,7 @@ import Login from "../pages/authorize/Login.jsx";
 import Register from "../pages/authorize/Register.jsx";
 import OAuthSuccess from "../pages/authorize/OAuthSuccess.jsx";
 import VerifyOTP from "../pages/otp/verifyOTP.jsx";
+import LoginOTP from "../pages/otp/LoginOTP.jsx";
 
 const Dashboard = React.lazy(() => import('./../pages/dashboard/Dashboard.jsx')); 
 
@@ -110,6 +111,10 @@ const AppRoutes = () => {
                 <Route
                     path="/verify-otp"
                     element={<VerifyOTP />}
+                />
+                <Route
+                    path="/verify-login-otp"
+                    element={<LoginOTP />}
                 />
                 <Route path="*" element={
                         <NotFound />
