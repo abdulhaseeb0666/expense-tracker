@@ -136,12 +136,6 @@ export const verifyEmailOTP = async (
 
         }
 
-        const hashedPassword =
-            await bcrypt.hash(
-                pendingUser.password,
-                10
-            );
-
         const user =
             await User.create({
                 name:
@@ -149,7 +143,7 @@ export const verifyEmailOTP = async (
                 email:
                     pendingUser.email,
                 password:
-                    hashedPassword,
+                    pendingUser.password,
                 provider: "local"
             });
 
@@ -195,23 +189,6 @@ export const verifyEmailOTP = async (
 
 };
 
-export const googleAuthSuccess = async (req, res) => {
-
-    const token = jwt.sign(
-        {
-            id: req.user._id
-        },
-        process.env.JWT_SECRET,
-        {
-            expiresIn: "7d"
-        }
-    );
-
-    res.redirect(
-        `http://expense-tracker-by-ah.vercel.app/oauth-success?token=${token}`
-    );
-
-};
 
 export const login = async (req, res) => {
     try {
