@@ -1,14 +1,10 @@
-import { Link , useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import useAuth from "../../hooks/useAuth";
 
 const Sidebar = (mobile) => {
 
     const location = useLocation();
-
-    const logout = () => {
-        console.log("Logging out...");
-        localStorage.removeItem("token");
-        window.location.reload();
-    };
+    const { logout } = useAuth();
 
     const linkClass = (path) =>
         `px-4 py-2 rounded-lg transition font-medium ${
@@ -31,7 +27,7 @@ const Sidebar = (mobile) => {
                 <Link to="/dashboard" className={linkClass("/dashboard")}>
                     Dashboard
                 </Link>
-                
+
                 <Link to="/wallets" className={linkClass("/wallets")}>
                     Wallets
                 </Link>
@@ -52,8 +48,8 @@ const Sidebar = (mobile) => {
 
             {mobile && (
                 <div className="px-5 mt-8 md:hidden">
-
                     <button
+                        type="button"
                         onClick={logout}
                         className="
                             w-full
@@ -68,13 +64,12 @@ const Sidebar = (mobile) => {
                     >
                         Log Out
                     </button>
-
                 </div>
             )}
 
             <div>
-
                 <button
+                    type="button"
                     onClick={logout}
                     className="
                         w-full
