@@ -1,18 +1,8 @@
 import Router from "express";
 import passport from "./../config/passport.js";
-import session from "express-session";
-import jwt from "jsonwebtoken";
 
 const router = Router();
 
-
-const generateToken = (id) => {
-    return jwt.sign(
-        { id },
-        process.env.JWT_SECRET,
-        { expiresIn: "7d" }
-    );
-};
 
 router.get(
     "/google",
