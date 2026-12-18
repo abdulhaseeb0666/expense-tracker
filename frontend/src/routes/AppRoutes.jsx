@@ -6,6 +6,8 @@ import Register from "../pages/authorize/Register.jsx";
 import OAuthSuccess from "../pages/authorize/OAuthSuccess.jsx";
 import VerifyOTP from "../pages/otp/verifyOTP.jsx";
 import LoginOTP from "../pages/otp/LoginOTP.jsx";
+import VerifyGoogleRegistration from "../pages/otp/VerifyGoogleRegistration.jsx";
+import SetGooglePassword from "../pages/authorize/SetGooglePassword.jsx";
 
 const Dashboard = React.lazy(() => import('./../pages/dashboard/Dashboard.jsx')); 
 
