@@ -10,29 +10,25 @@ passport.use(
             callbackURL:
                 "https://expense-tracker-p3ec.onrender.com/api/auth/google/callback"
         },
-        async (
-            accessToken,
-            refreshToken,
-            profile,
-            done
-        ) => {
+        async (accessToken, refreshToken, profile, done) => {
             try {
+                const googleEmail = profile.emails?.find(
+                    (email) => email.verified === true
+                )?.value?.trim().toLowerCase();
 
-                let user = await User.findOne({
-                    email: profile.emails[0].value
-                });
+                // Only allow Google sign-in for an account that already exists.
+                // Google OAuth must not silently create a new application account.
+                if (!googleEmail) {
+                    return done(null, false);
+                }
+
+                const user = await User.findOne({ email: googleEmail });
 
                 if (!user) {
-                    user = await User.create({
-                        name: profile.displayName,
-                        email: profile.emails[0].value,
-                        avatar: profile.photos[0]?.value,
-                        provider: "google"
-                    });
+                    return done(null, false);
                 }
 
                 return done(null, user);
-
             } catch (error) {
                 return done(error, null);
             }
@@ -45,10 +41,12 @@ passport.serializeUser((user, done) => {
 });
 
 passport.deserializeUser(async (id, done) => {
-    const user = await User.findById(id);
-    done(null, user);
+    try {
+        const user = await User.findById(id);
+        done(null, user || false);
+    } catch (error) {
+        done(error, null);
+    }
 });
-
-
 
 export default passport;
