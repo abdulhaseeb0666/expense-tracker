@@ -28,3 +28,13 @@ export const verifyLoginOTP = async (verificationData) => {
     const response = await api.post("/auth/verify-login-otp", verificationData);
     return response.data;
 };
+
+export const verifyGoogleRegistrationEmail = async (verificationData) => {
+    const response = await api.post("/auth/verify-google-registration-email", verificationData);
+    return response.data;
+};
+
+export const completeGoogleRegistration = async (registrationData) => {
+    const response = await api.post("/auth/complete-google-registration", registrationData);
+    return response.data;
+};
