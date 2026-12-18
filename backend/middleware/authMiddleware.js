@@ -71,7 +71,6 @@ export const authLimiter = rateLimit({
 export const loginLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
     limit: 5,
-    skipSuccessfulRequests: true,
     standardHeaders: true,
     legacyHeaders: false,
     handler: (req, res) => {
