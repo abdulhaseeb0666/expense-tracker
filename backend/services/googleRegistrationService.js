@@ -56,7 +56,7 @@ export const verifyGoogleRegistrationOTP = async (registrationId, otp) => {
 
     const submitted = Buffer.from(hashOTP(otp), "hex");
     const stored = Buffer.from(pending.otpHash, "hex");
-    if (submitted.length !== stored.length || !submitted.equals(stored)) {
+    if (submitted.length !== stored.length || !timingSafeEqual(submitted, stored)) {
         pending.attempts += 1;
         if (pending.attempts >= MAX_ATTEMPTS) {
             await GoogleRegistration.deleteOne({ _id: pending._id });
