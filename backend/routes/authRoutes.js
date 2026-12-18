@@ -26,7 +26,8 @@ router.get(
 router.get(
     "/google/callback",
     passport.authenticate("google", {
-        failureRedirect: "https://expense-tracker-by-ah.vercel.app/login"
+        failureRedirect:
+            "https://expense-tracker-by-ah.vercel.app/login?error=google-account-not-registered"
     }),
     async (req, res) => {
         try {
