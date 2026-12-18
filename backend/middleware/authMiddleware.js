@@ -9,7 +9,7 @@ dotenv.config();
 export const authMiddleware = async (req, res, next) => {
     try {
         const authorization = req.headers.authorization || "";
-        const match = authorization.match(/^Bearer\\s+(.+)$/i);
+        const match = authorization.match(/^Bearer\s+(.+)$/i);
         const token = match?.[1];
 
         if (!token) {
