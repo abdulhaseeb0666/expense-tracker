@@ -6,13 +6,7 @@ const Navbar = ({
     setSidebarOpen
 }) => {
 
-    const { user } = useAuth();
-
-    const logout = () => {
-        console.log("Logging out...");
-        localStorage.removeItem("token");
-        window.location.reload();
-    };
+    const { user, logout } = useAuth();
 
     return (
         <div className="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center">
@@ -41,25 +35,27 @@ const Navbar = ({
                         <span className="text-xs text-slate-500">
                             Personal Account
                         </span>
-                    </div>  
+                    </div>
                 </div>
-                
+
                 {/* Desktop Logout */}
-<div
-    className="hidden min-[800px]:block bg-red-500 px-4 py-2 text-white font-semibold rounded-md cursor-pointer hover:bg-red-600 transition-colors"
-    onClick={logout}
->
-    Log Out
-</div>
+                <button
+                    type="button"
+                    className="hidden min-[800px]:block bg-red-500 px-4 py-2 text-white font-semibold rounded-md cursor-pointer hover:bg-red-600 transition-colors"
+                    onClick={logout}
+                >
+                    Log Out
+                </button>
 
-{/* Mobile Menu Button */}
-<button
-    className="min-[800px]:hidden text-3xl text-slate-700"
-    onClick={() => setSidebarOpen(true)}
->
-    <HiOutlineBars3 />
-</button>
-
+                {/* Mobile Menu Button */}
+                <button
+                    type="button"
+                    className="min-[800px]:hidden text-3xl text-slate-700"
+                    onClick={() => setSidebarOpen(true)}
+                    aria-label="Open navigation menu"
+                >
+                    <HiOutlineBars3 />
+                </button>
             </div>
 
         </div>
