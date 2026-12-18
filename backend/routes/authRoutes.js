@@ -1,6 +1,6 @@
 import Router from "express";
 import passport from "../config/passport.js";
-import { authMiddleware, authLimiter } from "../middleware/authMiddleware.js";
+import { authMiddleware, authLimiter, loginLimiter } from "../middleware/authMiddleware.js";
 import { validate } from "../middleware/validateMiddleware.js";
 import { registerValidation, loginValidation } from "../validation/authValidation.js";
 import {
@@ -81,7 +81,7 @@ router.post("/complete-google-registration", authLimiter, setGoogleRegistrationP
 router.post("/verify-email-otp", authLimiter, validate, verifyEmailOTP);
 router.post("/verify-login-otp", authLimiter, validate, verifyLoginOTP);
 router.post("/register-email", registerValidation, authLimiter, validate, registerWithEmail);
-router.post("/login", loginValidation, authLimiter, validate, login);
+router.post("/login", loginLimiter, loginValidation, authLimiter, validate, login);
 router.post("/logout", authMiddleware, logout);
 router.get("/me", authMiddleware, getMe);
 
