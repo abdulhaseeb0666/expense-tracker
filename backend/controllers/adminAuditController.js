@@ -2,8 +2,6 @@ import mongoose from "mongoose";
 import AuthAuditLog from "../models/AuthAuditLog.js";
 import Session from "../models/Session.js";
 
-const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\const parseDate = (value) => {");
-
 const parseDate = (value) => {
     if (!value) return null;
     const date = new Date(value);
@@ -15,8 +13,8 @@ const buildLogFilter = (query) => {
     if (query.eventType) filter.eventType = String(query.eventType).slice(0, 60);
     if (query.status) filter.status = String(query.status).toUpperCase();
     if (query.riskLevel) filter.riskLevel = String(query.riskLevel).toUpperCase();
-    if (query.email) filter.email = { $regex: escapeRegex(String(query.email).slice(0, 254)), $options: "i" };
-    if (query.ipAddress) filter.ipAddress = { $regex: escapeRegex(String(query.ipAddress).slice(0, 64)), $options: "i" };
+    if (query.email) filter.email = String(query.email).trim().toLowerCase().slice(0, 254);
+    if (query.ipAddress) filter.ipAddress = String(query.ipAddress).trim().slice(0, 64);
 
     const from = parseDate(query.from);
     const to = parseDate(query.to);
@@ -31,10 +29,7 @@ const buildLogFilter = (query) => {
 export const getAdminIdentity = async (req, res) => {
     res.status(200).json({
         success: true,
-        admin: {
-            name: req.user.name,
-            email: req.user.email
-        }
+        admin: { name: req.user.name, email: req.user.email }
     });
 };
 
@@ -49,7 +44,6 @@ export const getAuditOverview = async (req, res) => {
             AuthAuditLog.countDocuments({ riskLevel: { $in: ["HIGH", "CRITICAL"] } }),
             Session.countDocuments({ isActive: true, expiresAt: { $gt: new Date() } })
         ]);
-
         const recentEvents = await AuthAuditLog.find({})
             .sort({ createdAt: -1 })
             .limit(8)
@@ -71,7 +65,6 @@ export const getAuditLogs = async (req, res) => {
         const page = Math.max(1, Math.min(100000, Number.parseInt(req.query.page, 10) || 1));
         const limit = Math.max(1, Math.min(100, Number.parseInt(req.query.limit, 10) || 25));
         const filter = buildLogFilter(req.query);
-
         const [logs, total] = await Promise.all([
             AuthAuditLog.find(filter)
                 .sort({ createdAt: -1 })
@@ -96,14 +89,11 @@ export const getAuditLogs = async (req, res) => {
 export const getSuspiciousActivity = async (req, res) => {
     try {
         const limit = Math.max(1, Math.min(100, Number.parseInt(req.query.limit, 10) || 50));
-        const logs = await AuthAuditLog.find({
-            riskLevel: { $in: ["HIGH", "CRITICAL"] }
-        })
+        const logs = await AuthAuditLog.find({ riskLevel: { $in: ["HIGH", "CRITICAL"] } })
             .sort({ createdAt: -1 })
             .limit(limit)
             .populate("user", "name email")
             .lean();
-
         res.status(200).json({ success: true, logs });
     } catch (error) {
         console.error("Suspicious activity query failed:", error.message);
@@ -116,12 +106,10 @@ export const getUserAuthActivity = async (req, res) => {
         if (!mongoose.isValidObjectId(req.params.userId)) {
             return res.status(400).json({ success: false, message: "Invalid user ID." });
         }
-
         const logs = await AuthAuditLog.find({ user: req.params.userId })
             .sort({ createdAt: -1 })
             .limit(100)
             .lean();
-
         res.status(200).json({ success: true, logs });
     } catch (error) {
         console.error("User authentication history query failed:", error.message);
@@ -140,7 +128,6 @@ export const getActiveSessions = async (req, res) => {
             .sort({ createdAt: -1 })
             .limit(100)
             .lean();
-
         res.status(200).json({ success: true, sessions });
     } catch (error) {
         console.error("Admin active sessions query failed:", error.message);
