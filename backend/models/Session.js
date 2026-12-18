@@ -37,6 +37,10 @@ const sessionSchema = new mongoose.Schema(
     timestamps: true
 });
 
-const Session = mongoose.model( 'Session', sessionSchema );
+// MongoDB automatically removes documents after expiresAt has passed.
+// TTL cleanup runs in the background, so deletion is not instantaneous.
+sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+const Session = mongoose.model('Session', sessionSchema);
 
 export default Session;
