@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 import AuthAuditLog from "../models/AuthAuditLog.js";
 import Session from "../models/Session.js";
 
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\const parseDate = (value) => {");
+
 const parseDate = (value) => {
     if (!value) return null;
     const date = new Date(value);
@@ -13,8 +15,8 @@ const buildLogFilter = (query) => {
     if (query.eventType) filter.eventType = String(query.eventType).slice(0, 60);
     if (query.status) filter.status = String(query.status).toUpperCase();
     if (query.riskLevel) filter.riskLevel = String(query.riskLevel).toUpperCase();
-    if (query.email) filter.email = { $regex: String(query.email).slice(0, 254), $options: "i" };
-    if (query.ipAddress) filter.ipAddress = { $regex: String(query.ipAddress).slice(0, 64), $options: "i" };
+    if (query.email) filter.email = { $regex: escapeRegex(String(query.email).slice(0, 254)), $options: "i" };
+    if (query.ipAddress) filter.ipAddress = { $regex: escapeRegex(String(query.ipAddress).slice(0, 64)), $options: "i" };
 
     const from = parseDate(query.from);
     const to = parseDate(query.to);
