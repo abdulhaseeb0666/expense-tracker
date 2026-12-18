@@ -156,8 +156,9 @@ const AuthForm = ({ type = "login", onSubmit }) => {
             <button
                 type="button"
                 onClick={() => {
-                    window.location.href =
-                        "https://expense-tracker-p3ec.onrender.com/api/auth/google";
+                    window.location.href = type === "register"
+                        ? "https://expense-tracker-p3ec.onrender.com/api/auth/google/register"
+                        : "https://expense-tracker-p3ec.onrender.com/api/auth/google";
                 }}
                 className="
                     w-full
