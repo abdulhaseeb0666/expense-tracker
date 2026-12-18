@@ -11,7 +11,12 @@ import {
     logout,
     getMe
 } from "../controllers/authController.js";
+import {
+    verifyGoogleRegistrationEmail,
+    setGoogleRegistrationPassword
+} from "../controllers/googleRegistrationController.js";
 import { createLoginChallenge } from "../services/loginOTPService.js";
+import { startGoogleRegistration } from "../services/googleRegistrationService.js";
 
 const router = Router();
 
@@ -26,21 +31,52 @@ router.get(
 router.get(
     "/google/callback",
     passport.authenticate("google", {
-        failureRedirect:
-            "https://expense-tracker-by-ah.vercel.app/login?error=google-account-not-registered"
+        failureRedirect: "https://expense-tracker-by-ah.vercel.app/login?error=google-account-not-registered"
     }),
     async (req, res) => {
         try {
             const challengeId = await createLoginChallenge(req.user);
-            res.redirect(
-                `https://expense-tracker-by-ah.vercel.app/verify-login-otp?challengeId=${encodeURIComponent(challengeId)}`
-            );
+            res.redirect(`https://expense-tracker-by-ah.vercel.app/verify-login-otp?challengeId=${encodeURIComponent(challengeId)}`);
         } catch (error) {
             console.error("Google login verification email failed:", error.message);
             res.redirect("https://expense-tracker-by-ah.vercel.app/login?error=verification-email-failed");
         }
     }
 );
+
+// Google registration is a separate flow: verify email first, then set an application password.
+router.get(
+    "/google/register",
+    passport.authenticate("google-register", {
+        scope: ["profile", "email"],
+        prompt: "select_account"
+    })
+);
+
+router.get(
+    "/google/register/callback",
+    passport.authenticate("google-register", {
+        session: false,
+        failureRedirect: "https://expense-tracker-by-ah.vercel.app/register?error=google-registration-unavailable"
+    }),
+    async (req, res) => {
+        try {
+            const result = await startGoogleRegistration(req.user);
+            res.redirect(
+                `https://expense-tracker-by-ah.vercel.app/verify-google-registration?registrationId=${encodeURIComponent(result.registrationId)}&email=${encodeURIComponent(result.email)}`
+            );
+        } catch (error) {
+            console.error("Google registration initiation failed:", error.message);
+            const errorCode = error.code === "ACCOUNT_EXISTS"
+                ? "google-account-exists"
+                : "google-registration-email-failed";
+            res.redirect(`https://expense-tracker-by-ah.vercel.app/register?error=${errorCode}`);
+        }
+    }
+);
+
+router.post("/verify-google-registration-email", authLimiter, verifyGoogleRegistrationEmail);
+router.post("/complete-google-registration", authLimiter, setGoogleRegistrationPassword);
 
 router.post("/verify-email-otp", authLimiter, validate, verifyEmailOTP);
 router.post("/verify-login-otp", authLimiter, validate, verifyLoginOTP);
