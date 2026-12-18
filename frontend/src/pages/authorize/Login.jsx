@@ -26,13 +26,14 @@ const Login = () => {
         e.preventDefault();
 
         try {
-            await login(formData);
-
-            toast.success("Login successful");
-            navigate("/dashboard");
+            const result = await login(formData);
+            navigate("/verify-login-otp", {
+                state: { challengeId: result.challengeId, email: result.email }
+            });
+            toast.success("Verification code sent to your email.");
 
         } catch (error) {
-            toast.error(error.response.data.message);
+            toast.error(error.response?.data?.message || "Unable to sign in. Please try again.");
         }
     };
 
