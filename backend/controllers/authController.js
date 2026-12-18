@@ -198,7 +198,7 @@ export const login = async (req, res) => {
         const user = await User.findOne({ email });
 
         // Use a generic response for invalid credentials to reduce account enumeration.
-        if (!user || user.provider === "google" || !user.password) {
+        if (!user || !user.password) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password."
