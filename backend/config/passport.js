@@ -40,9 +40,8 @@ passport.use(
                     profile.emails?.some((item) => item.verified === true);
 
                 if (!email || !verified) return done(null, false);
-                const existingUser = await User.findOne({ email });
-                if (existingUser) return done(null, false);
-
+                // Pass verified Google identity to the callback; the registration
+                // service checks for an existing account and returns a clear outcome.
                 return done(null, {
                     name: profile.displayName?.trim() || email.split("@")[0],
                     email,
