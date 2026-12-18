@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { registerUser } from "../../services/authService";
 import AuthForm from "../../components/auth/AuthForm";
@@ -8,8 +8,19 @@ import AuthLayout from "../../layouts/AuthLayout";
 
 const Register = () => {
     const [loading, setLoading] = useState(false);
-
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+
+    useEffect(() => {
+        const error = searchParams.get("error");
+        if (error === "google-account-exists") {
+            toast.error("An account already exists with this Google email. Please log in.");
+        } else if (error === "google-registration-unavailable") {
+            toast.error("Google registration could not be completed. Please try again.");
+        } else if (error === "google-registration-email-failed") {
+            toast.error("We could not send the verification code. Please try again.");
+        }
+    }, [searchParams]);
 
     const handleRegister = async (data) => {
         try {
@@ -17,7 +28,7 @@ const Register = () => {
             await registerUser(data);
             navigate("/verify-otp");
         } catch (error) {
-            toast.error(error.response?.data?.message);
+            toast.error(error.response?.data?.message || "Registration failed.");
         } finally {
             setLoading(false);
         }
