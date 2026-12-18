@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
 import LoginOTP from "../models/LoginOTP.js";
+import User from "../models/User.js";
 import Session from "../models/Session.js";
 import { sendLoginOTP } from "./emailServices.js";
 import jwt from "jsonwebtoken";
@@ -80,7 +81,7 @@ export const verifyLoginChallenge = async (challengeId, otp) => {
         return { error: "This verification code has already been used." };
     }
 
-    const user = await (await import("../models/User.js")).default.findById(challenge.user);
+    const user = await User.findById(challenge.user);
     if (!user) return { error: "Account could not be found." };
 
     const token = jwt.sign(
