@@ -76,3 +76,28 @@ export const sendOTP = async (email, otp) => {
         throw error;
     }
 };
+
+export const sendLoginOTP = async (email, otp) => {
+    try {
+        await apiInstance.sendTransacEmail({
+            sender: {
+                email: process.env.BREVO_SENDER_EMAIL,
+                name: process.env.BREVO_SENDER_NAME
+            },
+            to: [{ email }],
+            subject: "Your Expense Tracker login verification code",
+            htmlContent: `
+                <div style="font-family:Arial,sans-serif;padding:30px;color:#1f2937">
+                    <h2>Confirm your login</h2>
+                    <p>Use this one-time code to finish signing in to Expense Tracker:</p>
+                    <h1 style="color:#059669;letter-spacing:6px">${otp}</h1>
+                    <p>This code expires in <strong>5 minutes</strong> and can only be used once.</p>
+                    <p>If you did not try to sign in, we recommend changing your password.</p>
+                </div>
+            `
+        });
+    } catch (error) {
+        console.error("Login OTP email failed:", error.response?.body || error.message);
+        throw error;
+    }
+};
