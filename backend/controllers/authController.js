@@ -4,6 +4,7 @@ import Session from "../models/Session.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import {sendOTP} from "../services/emailServices.js";
+import { createLoginChallenge, verifyLoginChallenge } from "../services/loginOTPService.js";
 
 export const registerWithEmail = async ( req, res ) => {
     try {
@@ -214,65 +215,67 @@ export const googleAuthSuccess = async (req, res) => {
 
 export const login = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const email = String(req.body.email || "").trim().toLowerCase();
+        const { password } = req.body;
 
-        // 1. Find user
         const user = await User.findOne({ email });
 
-        if (!user) {
-            return res.status(404).json({
+        // Use a generic response for invalid credentials to reduce account enumeration.
+        if (!user || user.provider === "google" || !user.password) {
+            return res.status(401).json({
                 success: false,
-                message: "Account does not exist"
+                message: "Invalid email or password."
             });
         }
 
-        // 2. Check password
-        if (user.provider === "google") {
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password."
+            });
+        }
+
+        const challengeId = await createLoginChallenge(user);
+
+        return res.status(200).json({
+            success: true,
+            message: "A verification code has been sent to your registered email.",
+            challengeId,
+            email: user.email
+        });
+    } catch (error) {
+        console.error("Login initiation failed:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to start login verification. Please try again."
+        });
+    }
+};
+
+export const verifyLoginOTP = async (req, res) => {
+    try {
+        const { challengeId, otp } = req.body;
+        const result = await verifyLoginChallenge(challengeId, otp);
+
+        if (result.error) {
             return res.status(400).json({
                 success: false,
-                message:
-                    "This account uses Google Sign-In"
+                message: result.error
             });
-        } else{
-            const isMatch = await bcrypt.compare(password, user.password);
-            if (!isMatch) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid credentials"
-                });
-            }
         }
 
-        // 3. Generate JWT
-        const token = jwt.sign(
-            { id: user._id },
-            process.env.JWT_SECRET,
-            { expiresIn: "7d" }
-        );
-
-        // 4. Create session
-        await Session.create({
-            user: user._id,
-            refreshToken: token,
-            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-        });
-
-        // 5. Send response
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
-            message: "Login successful",
-            token,
-            user: {
-                _id: user._id,
-                name: user.name,
-                email: user.email
-            }
+            message: "Login successful.",
+            token: result.token,
+            user: result.user
         });
-
     } catch (error) {
-        res.status(500).json({
+        console.error("Login OTP verification failed:", error.message);
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to verify the code. Please try again."
         });
     }
 };
