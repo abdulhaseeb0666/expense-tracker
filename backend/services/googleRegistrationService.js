@@ -1,4 +1,4 @@
-import { createHmac, randomInt } from "crypto";
+import { createHmac, randomInt, timingSafeEqual } from "crypto";
 import bcrypt from "bcryptjs";
 import GoogleRegistration from "../models/GoogleRegistration.js";
 import User from "../models/User.js";
