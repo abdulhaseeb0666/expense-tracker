@@ -35,12 +35,7 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     const login = async (formData) => {
-        const data = await loginUser(formData);
-
-        localStorage.setItem("token", data.token);
-        setUser(data.user);
-
-        return data;
+        return await loginUser(formData);
     };
 
     const logout = async () => {
