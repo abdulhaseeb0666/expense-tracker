@@ -24,3 +24,7 @@ export const getCurrentUser = async () => {
     const response = await api.get("/auth/me");
     return response.data;
 };
+export const verifyLoginOTP = async (verificationData) => {
+    const response = await api.post("/auth/verify-login-otp", verificationData);
+    return response.data;
+};
