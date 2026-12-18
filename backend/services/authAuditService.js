@@ -36,12 +36,12 @@ export const recordAuthEvent = async ({ req, statusCode, responseLocation }) => 
         const failedRedirect = statusCode >= 300 && statusCode < 400 &&
             typeof responseLocation === "string" && /[?&]error=/.test(responseLocation);
         const effectiveStatusCode = failedRedirect ? 401 : statusCode;
-        const emailValue = req.body?.email || req.user?.email || null;
+        const emailValue = req.body?.email || req.user?.email || req.auditUser?.email || null;
         const email = typeof emailValue === "string" ? emailValue.trim().toLowerCase().slice(0, 254) : null;
         const ipAddress = String(req.ip || req.socket?.remoteAddress || "unknown").slice(0, 64);
 
         await AuthAuditLog.create({
-            user: req.user?._id || null,
+            user: req.user?._id || req.auditUser?._id || null,
             email,
             eventType: classifyEvent(path, effectiveStatusCode),
             status: statusForCode(effectiveStatusCode),
