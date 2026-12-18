@@ -39,10 +39,19 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = async () => {
-        await logoutUser();
-
-        localStorage.removeItem("token");
-        setUser(null);
+        try {
+            // Ask the backend to invalidate this session before clearing the client token.
+            await logoutUser();
+        } catch (error) {
+            // Always clear the local authentication state, even if the API is unavailable.
+            console.error(
+                "Server-side logout failed. The local session will still be cleared:",
+                error.response?.data?.message || error.message
+            );
+        } finally {
+            localStorage.removeItem("token");
+            setUser(null);
+        }
     };
 
     return (
