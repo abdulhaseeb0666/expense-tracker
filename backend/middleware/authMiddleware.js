@@ -70,12 +70,14 @@ export const authLimiter = rateLimit({
 // do not consume an attempt. The limit is per client IP address.
 export const loginLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
-    max: 5,
+    limit: 5,
     skipSuccessfulRequests: true,
     standardHeaders: true,
     legacyHeaders: false,
-    message: {
-        success: false,
-        message: "Maximum login attempts reached. Please try again after 1 hour."
+    handler: (req, res) => {
+        res.status(429).json({
+            success: false,
+            message: "Maximum login attempts reached. Please try again after 1 hour."
+        });
     }
 });
