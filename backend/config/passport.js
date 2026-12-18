@@ -12,13 +12,14 @@ passport.use(
         },
         async (accessToken, refreshToken, profile, done) => {
             try {
-                const googleEmail = profile.emails?.find(
-                    (email) => email.verified === true
-                )?.value?.trim().toLowerCase();
+                const googleEmail = profile.emails?.[0]?.value?.trim().toLowerCase();
+                const isGoogleEmailVerified =
+                    profile._json?.email_verified === true ||
+                    profile.emails?.some((email) => email.verified === true);
 
-                // Only allow Google sign-in for an account that already exists.
+                // Require a verified Google email and an existing application account.
                 // Google OAuth must not silently create a new application account.
-                if (!googleEmail) {
+                if (!googleEmail || !isGoogleEmailVerified) {
                     return done(null, false);
                 }
 
