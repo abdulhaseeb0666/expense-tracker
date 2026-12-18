@@ -9,7 +9,7 @@ dotenv.config();
 export const authMiddleware = async (req, res, next) => {
     try {
         const authorization = req.headers.authorization || "";
-        const match = authorization.match(/^Bearer\s+(.+)$/i);
+        const match = authorization.match(/^Bearer\\s+(.+)$/i);
         const token = match?.[1];
 
         if (!token) {
@@ -63,5 +63,19 @@ export const authLimiter = rateLimit({
     message: {
         success: false,
         message: "Too many requests, please try again later."
+    }
+});
+
+// Count failed login requests only. Successful credential checks (HTTP 2xx)
+// do not consume an attempt. The limit is per client IP address.
+export const loginLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 5,
+    skipSuccessfulRequests: true,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Maximum login attempts reached. Please try again after 1 hour."
     }
 });
