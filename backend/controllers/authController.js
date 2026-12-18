@@ -259,20 +259,21 @@ export const verifyLoginOTP = async (req, res) => {
 
 export const logout = async (req, res) => {
     try {
-        const userId = req.user._id;
+        // Revoke only the session represented by the current access token.
+        await Session.deleteOne({
+            user: req.user._id,
+            refreshToken: req.token
+        });
 
-        // 1. Remove all sessions for this user
-        await Session.deleteMany({ user: userId });
-
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Logged out successfully"
         });
-
     } catch (error) {
-        res.status(500).json({
+        console.error("Logout failed:", error.message);
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to log out. Please try again."
         });
     }
 };
